@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StackShelf — Library Management System</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="toast-stack"></div>
+
+<div id="boot-screen">
+  <div class="boot-mark">S</div>
+  <p>Opening the stacks…</p>
+</div>
+
+<div id="app-shell" class="hidden">
+
+  <!-- ============ AUTH ============ -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-seal">S</div>
+        <div class="brand-name">Stack<span>Shelf</span></div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Log in</button>
+        <button class="auth-tab" data-tab="register">Become a member</button>
+      </div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" type="text" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Log in</button>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <div class="field">
+          <label for="reg-fullname">Full name</label>
+          <input id="reg-fullname" type="text" required />
+        </div>
+        <div class="field">
+          <label for="reg-username">Choose a username</label>
+          <input id="reg-username" type="text" required />
+        </div>
+        <div class="field">
+          <label for="reg-password">Choose a password</label>
+          <input id="reg-password" type="password" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Create membership</button>
+      </form>
+
+      <p id="auth-error" class="auth-error"></p>
+
+      <div class="auth-hint">
+        Demo librarian login — username: <b>admin</b>, password: <b>admin123</b><br>
+        All data lives in a real SQLite database (SQL.js) stored in your browser.
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MAIN APP ============ -->
+  <div id="main-screen" class="hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-seal">S</div>
+        <div class="brand-name">Stack<span>Shelf</span></div>
+      </div>
+
+      <div class="user-chip">
+        <div id="nav-fullname" class="user-chip-name">—</div>
+        <div id="nav-role" class="user-chip-role">—</div>
+      </div>
+
+      <nav class="nav-links">
+        <div id="nav-member-links">
+          <button class="nav-link" data-view="catalog">Browse catalog</button>
+          <button class="nav-link" data-view="my-loans">My loans</button>
+        </div>
+        <button id="nav-admin-link" class="nav-link hidden" data-view="admin">Librarian panel</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logout-btn" class="btn btn-ghost">Log out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- Catalog (member) -->
+      <section class="view" data-view="catalog">
+        <h1>Browse the catalog</h1>
+        <p class="view-subtitle">Search by title, author, ISBN, or category.</p>
+        <div class="search-row">
+          <input id="catalog-search" type="text" placeholder="Search the catalog…" />
+        </div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </section>
+
+      <!-- My loans (member) -->
+      <section class="view hidden" data-view="my-loans">
+        <h1>My loans</h1>
+        <p class="view-subtitle">Books you currently have, and your borrowing history.</p>
+
+        <div class="panel">
+          <h2>Currently checked out</h2>
+          <div id="active-loans-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Past loans</h2>
+          <table>
+            <thead><tr><th>Title</th><th>Issued</th><th>Returned</th><th>Fine paid</th></tr></thead>
+            <tbody id="past-loans-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Librarian / Admin -->
+      <section class="view hidden" data-view="admin">
+        <h1>Librarian panel</h1>
+        <p class="view-subtitle">Manage the catalog, issue and return books, and track members.</p>
+
+        <div class="stat-strip">
+          <div class="stat-box"><span>Book titles</span><b id="admin-book-titles">0</b></div>
+          <div class="stat-box"><span>Copies available</span><b id="admin-copies">0 / 0</b></div>
+          <div class="stat-box"><span>Members</span><b id="admin-member-count">0</b></div>
+          <div class="stat-box"><span>Active loans</span><b id="admin-active-loans">0</b></div>
+          <div class="stat-box"><span>Overdue</span><b id="admin-overdue">0</b></div>
+        </div>
+
+        <div class="card-grid">
+          <div class="panel">
+            <h2>Add a book</h2>
+            <form id="add-book-form" class="inline-form">
+              <div class="field"><label for="book-title">Title</label><input id="book-title" type="text" required /></div>
+              <div class="field"><label for="book-author">Author</label><input id="book-author" type="text" required /></div>
+              <div class="field"><label for="book-isbn">ISBN</label><input id="book-isbn" type="text" required /></div>
+              <div class="field"><label for="book-category">Category</label><input id="book-category" type="text" required /></div>
+              <div class="field"><label for="book-copies">Copies</label><input id="book-copies" type="number" min="1" value="1" required /></div>
+              <button type="submit" class="btn btn-primary">Add to catalog</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h2>Issue a book</h2>
+            <form id="issue-form" class="inline-form">
+              <input type="hidden" id="issue-book-id" />
+              <p id="issue-selected-book" class="selected-book-note">No book selected — pick "Issue" from the catalog table below</p>
+              <div class="field" style="grid-column:1/-1;">
+                <label for="issue-member">Member username or membership number</label>
+                <input id="issue-member" type="text" placeholder="e.g. MB482913" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Issue book</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Catalog management</h2>
+          <div class="search-row"><input id="admin-catalog-search" type="text" placeholder="Search catalog…" /></div>
+          <table>
+            <thead><tr><th>Book</th><th>Category</th><th>Copies (avail/total)</th><th>Actions</th></tr></thead>
+            <tbody id="admin-catalog-body"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h2>Active loans</h2>
+          <div class="search-row"><input id="loans-search" type="text" placeholder="Search by book or member…" /></div>
+          <table>
+            <thead><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Action</th></tr></thead>
+            <tbody id="active-loans-body"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h2>Members</h2>
+          <div class="search-row"><input id="members-search" type="text" placeholder="Search members…" /></div>
+          <table>
+            <thead><tr><th>Membership #</th><th>Name</th><th>Username</th><th>Joined</th></tr></thead>
+            <tbody id="members-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+<script src="js/database.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
